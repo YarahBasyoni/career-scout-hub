@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Scout &amp; Opportunity Hub — Safe Mobility in Egypt</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Optional PDF.js for client-side PDF CV text extraction (100% in-browser, zero server upload) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .drop-active {
+      border-color: #0f766e;
+      background-color: #f0fdfa;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Compass / Scout SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 6.5l-2.1 5.6-5.6 2.1 2.1-5.6 5.6-2.1z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Career Scout &amp; Opportunity Hub</h1>
+          <p class="text-xs text-slate-500">No-AI, private job search workspace &bull; Safe Mobility in Egypt</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          100% Local &bull; Private
+        </span>
+        <button id="header-export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Step Workflow Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+      <nav class="flex gap-1 sm:gap-2 overflow-x-auto py-2" aria-label="Workflow steps">
+        <button type="button" data-view="profile" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap bg-teal-50 text-teal-800">
+          <span class="w-5 h-5 rounded-full bg-teal-700 text-white text-[11px] flex items-center justify-center">1</span>
+          CV &amp; Keywords
+        </button>
+        <button type="button" data-view="search" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center">2</span>
+          Launch Job Searches
+        </button>
+        <button type="button" data-view="tracker" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center">3</span>
+          Application Tracker
+          <span id="nav-tracker-count" class="ml-0.5 px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================== -->
+    <!-- VIEW 1: CV UPLOAD / PASTE & KEYWORD EXTRACTOR         -->
+    <!-- ===================================================== -->
+    <section id="view-profile" class="view-section space-y-6">
+      <!-- Intro Banner -->
+      <div class="bg-gradient-to-r from-teal-700 to-slate-800 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-lg sm:text-xl font-bold">Step 1: Build Your Search Profile</h2>
+          <p class="text-xs sm:text-sm text-teal-100 max-w-2xl">
+            Upload your CV (PDF or TXT) or paste your summary below. Our built-in rule engine extracts your target roles and skills locally—no AI, no cloud uploads.
+          </p>
+        </div>
+        <button id="load-sample-cv-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-sm transition-colors shrink-0 self-start sm:self-center">
+          Try Sample CV
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Upload & Paste CV -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Upload CV or Paste Text</h3>
+            <button id="clear-cv-btn" type="button" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Clear Text</button>
+          </div>
+
+          <!-- File Dropzone -->
+          <div id="cv-dropzone" class="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center cursor-pointer hover:border-teal-500 hover:bg-teal-50/30 transition-colors">
+            <input id="cv-file-input" type="file" accept=".txt,.md,.pdf,.csv" class="hidden" />
+            <p class="text-xs sm:text-sm font-medium text-slate-700">
+              Tap or drag &amp; drop your CV (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-teal-700">.pdf</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded text-teal-700">.txt</code>)
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Processed strictly in your browser memory.</p>
+          </div>
+
+          <!-- Paste Textarea -->
+          <div>
+            <label for="cv-textarea" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Or Paste CV / Bio / LinkedIn About</label>
+            <textarea id="cv-textarea" rows="8" placeholder="Paste your CV text, job titles, skills, tools, and certifications here..."
+              class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <button id="extract-keywords-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            Extract Roles &amp; Skills (No-AI)
+          </button>
+        </div>
+
+        <!-- Right: Editable Extracted Profile -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Your Active Search Profile</h3>
+            <span class="text-[11px] text-emerald-600 font-medium">Auto-saved locally</span>
+          </div>
+
+          <!-- Location & Work Mode -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pref-location" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Target Location</label>
+              <input id="pref-location" type="text" placeholder="e.g. Cairo, Egypt or MENA"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="pref-workmode" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Work Mode</label>
+              <select id="pref-workmode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="">Any Mode</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Target Roles -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Target Job Titles / Roles</label>
+            <div id="roles-chips" class="flex flex-wrap gap-2 min-h-[34px]"></div>
+            <div class="flex gap-2">
+              <input id="add-role-input" type="text" placeholder="Add a target role (e.g. Transport Planner)..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button id="add-role-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Add</button>
+            </div>
+          </div>
+
+          <!-- Core Skills / Keywords -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Core Skills &amp; Keywords</label>
+            <div id="skills-chips" class="flex flex-wrap gap-2 min-h-[34px]"></div>
+            <div class="flex gap-2">
+              <input id="add-skill-input" type="text" placeholder="Add a skill (e.g. QGIS, Road Safety, Python)..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button id="add-skill-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Add</button>
+            </div>
+          </div>
+
+          <!-- Next Step CTA -->
+          <div class="pt-2 border-t border-slate-100 flex justify-end">
+            <button id="goto-search-btn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2">
+              Continue to Job Searches
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 2: LAUNCH TARGETED JOB SEARCHES                  -->
+    <!-- ===================================================== -->
+    <section id="view-search" class="view-section hidden space-y-6">
+      <!-- Search Query Builder -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Step 2: Launch Targeted Job Searches</h2>
+            <p class="text-xs text-slate-500">Pick a role and optional keywords below, then open pre-built searches across major portals in one tap.</p>
+          </div>
+          <button id="quick-log-from-search-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors">
+            + Log Found Opportunity
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="search-role-select" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Active Role</label>
+            <input id="search-role-input" type="text" placeholder="e.g. Mobility Specialist"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="search-extra-keywords" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Extra Keywords (Optional)</label>
+            <input id="search-extra-keywords" type="text" placeholder="e.g. GIS, Transport, Sustainability"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="search-location-input" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Location</label>
+            <input id="search-location-input" type="text" placeholder="e.g. Egypt, Remote"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <!-- Quick Role & Skill Chips to Tap -->
+        <div id="search-quick-chips-wrapper" class="space-y-2 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5" id="search-role-pills"></div>
+          <div class="flex flex-wrap items-center gap-1.5" id="search-skill-pills"></div>
+        </div>
+
+        <!-- Generated Boolean Query Box -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Generated Boolean Search Query</span>
+            <code id="boolean-query-preview" class="text-xs text-slate-800 break-all"></code>
+          </div>
+          <button id="copy-boolean-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-medium text-slate-700 shrink-0 self-start sm:self-center">
+            Copy Query
+          </button>
+        </div>
+      </div>
+
+      <!-- Job Portal Launcher Grid -->
+      <div id="portals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 3: APPLICATION TRACKER & CSV EXPORT              -->
+    <!-- ===================================================== -->
+    <section id="view-tracker" class="view-section hidden space-y-5">
+      <!-- KPI Stats Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Total Tracked</div>
+          <div id="stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Saved</div>
+          <div id="stat-saved" class="text-2xl font-bold text-slate-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-blue-600">Applied</div>
+          <div id="stat-applied" class="text-2xl font-bold text-blue-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-amber-600">Interviewing</div>
+          <div id="stat-interviewing" class="text-2xl font-bold text-amber-700 mt-1">0</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-emerald-600">Offers</div>
+          <div id="stat-offer" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Tracker Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[200px]">
+            <input id="tracker-search" type="text" placeholder="Filter by role, company, location, or notes..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="tracker-status-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="all">All Statuses</option>
+              <option value="Saved">Saved</option>
+              <option value="Applied">Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+
+            <button id="add-job-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Add Opportunity
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup / Export Utility Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span class="text-slate-500">Stored privately in your browser's <code class="bg-slate-100 px-1 py-0.5 rounded">localStorage</code>.</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="tracker-export-csv-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Export CSV</button>
+            <button id="export-json-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Backup JSON</button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">
+              Restore JSON
+              <input id="import-json-input" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="clear-all-jobs-btn" type="button" class="px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 font-medium">Clear Tracker</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tracker List Container (Cards on Mobile, Clean Table on Desktop) -->
+      <div id="tracker-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <h3 class="text-sm sm:text-base font-semibold text-slate-800">No opportunities tracked yet</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">
+          Add your first job opportunity manually or launch a search from Step 2 and log the roles you like.
+        </p>
+        <button id="empty-add-job-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+          + Add First Opportunity
+        </button>
+      </div>
+
+      <div id="tracker-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="text-center sm:text-left">
+        <strong class="text-slate-700">Privacy First:</strong> Zero servers, zero tracking, zero AI APIs. Your CV and tracker never leave this browser.
+      </div>
+      <div class="text-center sm:text-right">
+        Built by <a href="https://www.linkedin.com/in/yarahbasyoni/" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-semibold hover:underline">Safe Mobility in Egypt (Yarah Basyoni, PhD)</a> &bull; MIT License
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Add / Edit Job Opportunity -->
+  <div id="job-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="job-modal-title" class="font-semibold text-slate-900">Add Opportunity</h3>
+        <button id="close-job-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="job-form" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="job-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="job-title" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Job Title *</label>
+            <input id="job-title" type="text" required placeholder="e.g. Urban Mobility Specialist"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="job-company" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Organization / Company *</label>
+            <input id="job-company" type="text" required placeholder="e.g. ITDP / UN-Habitat"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="job-location" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Location / Mode</label>
+            <input id="job-location" type="text" placeholder="e.g. Cairo (Hybrid) or Remote"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="job-status" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Status</label>
+            <select id="job-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="Saved">Saved</option>
+              <option value="Applied">Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="job-source" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Source Portal</label>
+            <input id="job-source" type="text" placeholder="e.g. LinkedIn, Wuzzuf, Direct"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="job-url" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Job Link (URL)</label>
+            <input id="job-url" type="url" placeholder="https://..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="job-date-applied" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Date Saved / Applied</label>
+            <input id="job-date-applied" type="date"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="job-followup" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Follow-up / Deadline</label>
+            <input id="job-followup" type="date"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="job-notes" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Notes / Contacts / Salary</label>
+          <textarea id="job-notes" rows="3" placeholder="Key requirements, referral contact, interview notes..."
+            class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button id="cancel-job-modal-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">Save Opportunity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirmation Dialog (Never uses browser confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirm-title" class="font-semibold text-slate-900 text-base">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Career Scout & Opportunity Hub
+     * 100% client-side, no-AI job search & application tracker.
+     * All data is persisted strictly in localStorage.
+     */
+    (function () {
+      // ==========================================
+      // 1. STORAGE KEYS & STATE
+      // ==========================================
+      const STORAGE_PROFILE_KEY = 'career_scout_profile_v1';
+      const STORAGE_JOBS_KEY = 'career_scout_jobs_v1';
+
+      const DEFAULT_PROFILE = {
+        cvText: '',
+        location: 'Cairo, Egypt',
+        workMode: '',
+        roles: ['Transport Planner', 'Urban Mobility Specialist', 'Project Manager'],
+        skills: ['Road Safety', 'GIS', 'Data Analysis', 'Stakeholder Engagement'],
+      };
+
+      let profile = loadFromStorage(STORAGE_PROFILE_KEY, DEFAULT_PROFILE);
+      let jobs = loadFromStorage(STORAGE_JOBS_KEY, []);
+      let pendingConfirmCallback = null;
+
+      // Curated deterministic dictionaries for No-AI keyword extraction
+      const ROLE_PATTERNS = [
+        'Transport Planner', 'Transportation Engineer', 'Urban Mobility Specialist', 'Road Safety Specialist',
+        'Urban Planner', 'Traffic Engineer', 'Mobility Consultant', 'GIS Specialist', 'GIS Analyst',
+        'Project Manager', 'Program Manager', 'Operations Manager', 'Product Manager', 'Researcher',
+        'Policy Analyst', 'Data Analyst', 'Data Scientist', 'Business Analyst', 'Civil Engineer',
+        'Sustainability Consultant', 'Climate Specialist', 'Monitoring and Evaluation', 'M&E Specialist',
+        'Software Engineer', 'Frontend Developer', 'Full Stack Developer', 'UX Designer', 'Grants Manager',
+        'Communications Specialist', 'Partnerships Manager', 'Consultant', 'Team Lead', 'Director'
+      ];
+
+      const SKILL_PATTERNS = [
+        'Road Safety', 'Urban Mobility', 'Sustainable Transport', 'Public Transit', 'Traffic Engineering',
+        'Active Mobility', 'GIS', 'QGIS', 'ArcGIS', 'AutoCAD', 'VISSIM', 'VISUM', 'Civil 3D',
+        'Python', 'R', 'SQL', 'Excel', 'Power BI', 'Tableau', 'SPSS', 'STATA', 'Data Analysis',
+        'Project Management', 'PMP', 'Agile', 'Scrum', 'Stakeholder Engagement', 'Policy Analysis',
+        'Research', 'Report Writing', 'Grant Writing', 'Monitoring & Evaluation', 'Impact Assessment',
+        'Feasibility Studies', 'JavaScript', 'HTML', 'CSS', 'React', 'Machine Learning', 'Arabic', 'English'
+      ];
+
+      const SAMPLE_CV = `Yarah Basyoni, PhD — Sustainable Mobility & Road Safety Specialist
+Location: Cairo, Egypt (Open to MENA & Remote)
+
+SUMMARY
+Transportation Engineer and Urban Mobility Specialist with 10+ years of experience leading road safety audits, public transit planning, and active mobility initiatives across Egypt and the MENA region. Strong background in GIS spatial analysis, policy analysis, and multi-stakeholder project management.
+
+CORE SKILLS & TOOLS
+- Road Safety, Sustainable Transport, Urban Mobility, Public Transit, Active Mobility
+- QGIS, ArcGIS, AutoCAD, VISSIM, Excel, Power BI, Python, SQL, Data Analysis
+- Project Management, Stakeholder Engagement, Policy Analysis, Impact Assessment, Grant Writing, Monitoring & Evaluation
+
+EXPERIENCE
+- Senior Transport Planner & Road Safety Specialist — Safe Mobility Initiatives (2020–Present)
+- Mobility Consultant & Researcher — International Development Projects (2017–2020)`;
+
+      // ==========================================
+      // 2. DOM REFERENCES
+      // ==========================================
+      const el = {
+        toastContainer: document.getElementById('toast-container'),
+        navTabs: document.querySelectorAll('.nav-tab'),
+        navTrackerCount: document.getElementById('nav-tracker-count'),
+        views: {
+          profile: document.getElementById('view-profile'),
+          search: document.getElementById('view-search'),
+          tracker: document.getElementById('view-tracker'),
+        },
+
+        // Step 1
+        cvDropzone: document.getElementById('cv-dropzone'),
+        cvFileInput: document.getElementById('cv-file-input'),
+        cvTextarea: document.getElementById('cv-textarea'),
+        clearCvBtn: document.getElementById('clear-cv-btn'),
+        loadSampleCvBtn: document.getElementById('load-sample-cv-btn'),
+        extractKeywordsBtn: document.getElementById('extract-keywords-btn'),
+        prefLocation: document.getElementById('pref-location'),
+        prefWorkmode: document.getElementById('pref-workmode'),
+        rolesChips: document.getElementById('roles-chips'),
+        skillsChips: document.getElementById('skills-chips'),
+        addRoleInput: document.getElementById('add-role-input'),
+        addRoleBtn: document.getElementById('add-role-btn'),
+        addSkillInput: document.getElementById('add-skill-input'),
+        addSkillBtn: document.getElementById('add-skill-btn'),
+        gotoSearchBtn: document.getElementById('goto-search-btn'),
+
+        // Step 2
+        searchRoleInput: document.getElementById('search-role-input'),
+        searchExtraKeywords: document.getElementById('search-extra-keywords'),
+        searchLocationInput: document.getElementById('search-location-input'),
+        searchRolePills: document.getElementById('search-role-pills'),
+        searchSkillPills: document.getElementById('search-skill-pills'),
+        booleanQueryPreview: document.getElementById('boolean-query-preview'),
+        copyBooleanBtn: document.getElementById('copy-boolean-btn'),
+        portalsGrid: document.getElementById('portals-grid'),
+        quickLogFromSearchBtn: document.getElementById('quick-log-from-search-btn'),
+
+        // Step 3
+        statTotal: document.getElementById('stat-total'),
+        statSaved: document.getElementById('stat-saved'),
+        statApplied: document.getElementById('stat-applied'),
+        statInterviewing: document.getElementById('stat-interviewing'),
+        statOffer: document.getElementById('stat-offer'),
+        trackerSearch: document.getElementById('tracker-search'),
+        trackerStatusFilter: document.getElementById('tracker-status-filter'),
+        addJobBtn: document.getElementById('add-job-btn'),
+        emptyAddJobBtn: document.getElementById('empty-add-job-btn'),
+        headerExportCsvBtn: document.getElementById('header-export-csv-btn'),
+        trackerExportCsvBtn: document.getElementById('tracker-export-csv-btn'),
+        exportJsonBtn: document.getElementById('export-json-btn'),
+        importJsonInput: document.getElementById('import-json-input'),
+        clearAllJobsBtn: document.getElementById('clear-all-jobs-btn'),
+        trackerEmptyState: document.getElementById('tracker-empty-state'),
+        trackerList: document.getElementById('tracker-list'),
+
+        // Modals
+        jobModal: document.getElementById('job-modal'),
+        jobModalTitle: document.getElementById('job-modal-title'),
+        closeJobModalBtn: document.getElementById('close-job-modal-btn'),
+        cancelJobModalBtn: document.getElementById('cancel-job-modal-btn'),
+        jobForm: document.getElementById('job-form'),
+        jobId: document.getElementById('job-id'),
+        jobTitle: document.getElementById('job-title'),
+        jobCompany: document.getElementById('job-company'),
+        jobLocation: document.getElementById('job-location'),
+        jobStatus: document.getElementById('job-status'),
+        jobSource: document.getElementById('job-source'),
+        jobUrl: document.getElementById('job-url'),
+        jobDateApplied: document.getElementById('job-date-applied'),
+        jobFollowup: document.getElementById('job-followup'),
+        jobNotes: document.getElementById('job-notes'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
+        confirmOkBtn: document.getElementById('confirm-ok-btn'),
+      };
+
+      // ==========================================
+      // 3. UTILITIES
+      // ==========================================
+      function loadFromStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return structuredClone ? structuredClone(fallback) : JSON.parse(JSON.stringify(fallback));
+          return JSON.parse(raw);
+        } catch {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveProfile() {
+        try {
+          localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(profile));
+        } catch {
+          showToast('Could not save profile to localStorage.', 'error');
+        }
+      }
+
+      function saveJobs() {
+        try {
+          localStorage.setItem(STORAGE_JOBS_KEY, JSON.stringify(jobs));
+        } catch {
+          showToast('Could not save tracker to localStorage.', 'error');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(message, type = 'info') {
+        const styles = {
+          info: 'bg-slate-900 text-white',
+          success: 'bg-emerald-600 text-white',
+          warning: 'bg-amber-600 text-white',
+          error: 'bg-rose-600 text-white',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard!', 'success');
+        } catch {
+          showToast('Unable to copy text.', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        pendingConfirmCallback = onConfirm;
+        el.confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        el.confirmModal.classList.add('hidden');
+        pendingConfirmCallback = null;
+      }
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      // ==========================================
+      // 4. NAVIGATION
+      // ==========================================
+      function switchView(viewName) {
+        Object.keys(el.views).forEach((key) => {
+          el.views[key].classList.toggle('hidden', key !== viewName);
+        });
+
+        el.navTabs.forEach((tab) => {
+          const isActive = tab.getAttribute('data-view') === viewName;
+          const badge = tab.querySelector('span');
+          if (isActive) {
+            tab.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap bg-teal-50 text-teal-800';
+            if (badge) badge.className = 'w-5 h-5 rounded-full bg-teal-700 text-white text-[11px] flex items-center justify-center';
+          } else {
+            tab.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100';
+            if (badge) badge.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center';
+          }
+        });
+
+        if (viewName === 'search') {
+          syncSearchTabFromProfile();
+        } else if (viewName === 'tracker') {
+          renderTracker();
+        }
+      }
+
+      // ==========================================
+      // 5. STEP 1: CV UPLOAD & RULE-BASED EXTRACTOR
+      // ==========================================
+      function renderProfileUI() {
+        el.cvTextarea.value = profile.cvText || '';
+        el.prefLocation.value = profile.location || '';
+        el.prefWorkmode.value = profile.workMode || '';
+
+        // Roles chips
+        el.rolesChips.innerHTML = '';
+        if (profile.roles.length === 0) {
+          el.rolesChips.innerHTML = '<span class="text-xs text-slate-400 italic">No roles added yet.</span>';
+        } else {
+          profile.roles.forEach((role, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200';
+            chip.innerHTML = `<span>${escapeHtml(role)}</span><button type="button" data-remove-role="${idx}" class="text-teal-500 hover:text-rose-600 font-bold leading-none">&times;</button>`;
+            el.rolesChips.appendChild(chip);
+          });
+        }
+
+        // Skills chips
+        el.skillsChips.innerHTML = '';
+        if (profile.skills.length === 0) {
+          el.skillsChips.innerHTML = '<span class="text-xs text-slate-400 italic">No skills added yet.</span>';
+        } else {
+          profile.skills.forEach((skill, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200';
+            chip.innerHTML = `<span>${escapeHtml(skill)}</span><button type="button" data-remove-skill="${idx}" class="text-slate-400 hover:text-rose-600 font-bold leading-none">&times;</button>`;
+            el.skillsChips.appendChild(chip);
+          });
+        }
+
+        el.rolesChips.querySelectorAll('[data-remove-role]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            profile.roles.splice(Number(btn.getAttribute('data-remove-role')), 1);
+            saveProfile();
+            renderProfileUI();
+          });
+        });
+
+        el.skillsChips.querySelectorAll('[data-remove-skill]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            profile.skills.splice(Number(btn.getAttribute('data-remove-skill')), 1);
+            saveProfile();
+            renderProfileUI();
+          });
+        });
+      }
+
+      /**
+       * Deterministic, offline keyword & role extractor (Zero AI).
+       */
+      function extractFromCvText() {
+        const text = el.cvTextarea.value.trim();
+        if (!text) {
+          showToast('Paste your CV text or upload a file first.', 'warning');
+          return;
+        }
+        profile.cvText = text;
+        const lower = text.toLowerCase();
+
+        const foundRoles = new Set(profile.roles);
+        const foundSkills = new Set(profile.skills);
+
+        let newRoleCount = 0;
+        ROLE_PATTERNS.forEach((role) => {
+          const escaped = role.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+          if (regex.test(lower) && !foundRoles.has(role)) {
+            foundRoles.add(role);
+            newRoleCount++;
+          }
+        });
+
+        let newSkillCount = 0;
+        SKILL_PATTERNS.forEach((skill) => {
+          const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+          if (regex.test(lower) && !foundSkills.has(skill)) {
+            foundSkills.add(skill);
+            newSkillCount++;
+          }
+        });
+
+        // Detect common location hints if location is empty
+        if (!profile.location) {
+          const locMatch = text.match(/\b(Cairo|Alexandria|Egypt|Dubai|UAE|Riyadh|Saudi Arabia|Amman|MENA|London|Berlin|Remote)\b/i);
+          if (locMatch) profile.location = locMatch[1];
+        }
+
+        profile.roles = Array.from(foundRoles).slice(0, 12);
+        profile.skills = Array.from(foundSkills).slice(0, 20);
+        saveProfile();
+        renderProfileUI();
+
+        if (newRoleCount > 0 || newSkillCount > 0) {
+          showToast(`Extracted ${newRoleCount} new role(s) and ${newSkillCount} skill(s)!`, 'success');
+        } else {
+          showToast('Profile synced! You can also add custom roles or skills manually.', 'info');
+        }
+      }
+
+      async function handleCvFileUpload(file) {
+        if (!file) return;
+        const nameLower = file.name.toLowerCase();
+
+        try {
+          if (nameLower.endsWith('.pdf')) {
+            if (window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              showToast('Reading PDF locally in your browser...', 'info');
+              const arrayBuffer = await file.arrayBuffer();
+              const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+              let fullText = '';
+              for (let p = 1; p <= pdf.numPages; p++) {
+                const page = await pdf.getPage(p);
+                const content = await page.getTextContent();
+                fullText += content.items.map((item) => item.str).join(' ') + '\n';
+              }
+              el.cvTextarea.value = fullText.trim();
+              extractFromCvText();
+            } else {
+              showToast('PDF reader is still loading or offline. Please paste your CV text instead.', 'warning');
+            }
+          } else {
+            const text = await file.text();
+            el.cvTextarea.value = text.trim();
+            extractFromCvText();
+          }
+        } catch (err) {
+          showToast('Could not read file. Try pasting your CV text directly.', 'error');
+        }
+      }
+
+      // ==========================================
+      // 6. STEP 2: JOB SEARCH LAUNCHER
+      // ==========================================
+      function syncSearchTabFromProfile() {
+        if (!el.searchRoleInput.value && profile.roles.length > 0) {
+          el.searchRoleInput.value = profile.roles[0];
+        }
+        if (!el.searchLocationInput.value && profile.location) {
+          el.searchLocationInput.value = profile.location;
+        }
+
+        // Render clickable role pills
+        el.searchRolePills.innerHTML = '<span class="text-[11px] font-semibold text-slate-400 uppercase mr-1">Roles:</span>';
+        profile.roles.forEach((role) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 transition-colors';
+          btn.textContent = role;
+          btn.addEventListener('click', () => {
+            el.searchRoleInput.value = role;
+            renderSearchPortals();
+          });
+          el.searchRolePills.appendChild(btn);
+        });
+
+        // Render clickable skill pills (appends to extra keywords)
+        el.searchSkillPills.innerHTML = '<span class="text-[11px] font-semibold text-slate-400 uppercase mr-1">+ Skill:</span>';
+        profile.skills.slice(0, 10).forEach((skill) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+          btn.textContent = `+ ${skill}`;
+          btn.addEventListener('click', () => {
+            const current = el.searchExtraKeywords.value.trim();
+            if (!current.toLowerCase().includes(skill.toLowerCase())) {
+              el.searchExtraKeywords.value = current ? `${current} ${skill}` : skill;
+              renderSearchPortals();
+            }
+          });
+          el.searchSkillPills.appendChild(btn);
+        });
+
+        renderSearchPortals();
+      }
+
+      function renderSearchPortals() {
+        const role = el.searchRoleInput.value.trim() || 'Transport Planner';
+        const extra = el.searchExtraKeywords.value.trim();
+        const loc = el.searchLocationInput.value.trim() || '';
+        const mode = profile.workMode || '';
+
+        const combinedKeywords = [role, extra, mode].filter(Boolean).join(' ');
+        const booleanParts = [`"${role}"`];
+        if (extra) {
+          const extras = extra.split(/[,\s]+/).filter(Boolean).map((k) => `"${k}"`);
+          if (extras.length) booleanParts.push(`(${extras.join(' OR ')})`);
+        }
+        if (loc) booleanParts.push(`"${loc}"`);
+        if (mode) booleanParts.push(`"${mode}"`);
+
+        const booleanQuery = booleanParts.join(' AND ');
+        el.booleanQueryPreview.textContent = booleanQuery;
+
+        const qEnc = encodeURIComponent(combinedKeywords);
+        const locEnc = encodeURIComponent(loc);
+        const boolEnc = encodeURIComponent(booleanQuery);
+        const atsQuery = encodeURIComponent(`(site:greenhouse.io OR site:lever.co OR site:ashbyhq.com OR site:workdayjobs.com) ${booleanQuery}`);
+
+        const portals = [
+          {
+            name: 'LinkedIn Jobs',
+            tag: 'Global & Egypt',
+            desc: 'Best for corporate, NGO, consulting, and international roles.',
+            color: 'bg-blue-50 text-blue-700 border-blue-200',
+            url: `https://www.linkedin.com/jobs/search/?keywords=${qEnc}&location=${locEnc}`,
+          },
+          {
+            name: 'Wuzzuf',
+            tag: 'Egypt #1',
+            desc: 'Top local job portal for Egypt-based employers and startups.',
+            color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            url: `https://wuzzuf.net/search/jobs/?q=${qEnc}`,
+          },
+          {
+            name: 'Bayt',
+            tag: 'MENA Region',
+            desc: 'Leading job board across Egypt, UAE, Saudi Arabia, and MENA.',
+            color: 'bg-sky-50 text-sky-700 border-sky-200',
+            url: `https://www.bayt.com/en/international/jobs/${encodeURIComponent(role.toLowerCase().replace(/\s+/g, '-'))}-jobs/`,
+          },
+          {
+            name: 'ReliefWeb / Development',
+            tag: 'UN & NGOs',
+            desc: 'Ideal for safe mobility, urban development, climate, and NGO roles.',
+            color: 'bg-teal-50 text-teal-700 border-teal-200',
+            url: `https://reliefweb.int/jobs?search=${qEnc}`,
+          },
+          {
+            name: 'Google Jobs Aggregator',
+            tag: 'All Portals',
+            desc: 'Aggregates openings from company pages and job boards worldwide.',
+            color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            url: `https://www.google.com/search?q=${encodeURIComponent(combinedKeywords + ' ' + loc + ' jobs')}&ibp=htl;jobs`,
+          },
+          {
+            name: 'Direct Company ATS (X-Ray)',
+            tag: 'Hidden Roles',
+            desc: 'Searches Greenhouse, Lever, Ashby & Workday career pages directly.',
+            color: 'bg-amber-50 text-amber-800 border-amber-200',
+            url: `https://www.google.com/search?q=${atsQuery}`,
+          },
+          {
+            name: 'Indeed',
+            tag: 'International',
+            desc: 'Broad search across local and international companies.',
+            color: 'bg-slate-100 text-slate-700 border-slate-200',
+            url: `https://www.indeed.com/jobs?q=${qEnc}&l=${locEnc}`,
+          },
+          {
+            name: 'UNjobs',
+            tag: 'United Nations',
+            desc: 'UN agencies, World Bank, and multilateral development openings.',
+            color: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+            url: `https://unjobs.org/search/${encodeURIComponent(role)}`,
+          },
+          {
+            name: 'Boolean Google Search',
+            tag: 'Custom Precision',
+            desc: 'Runs your exact Boolean string across the web for niche postings.',
+            color: 'bg-purple-50 text-purple-700 border-purple-200',
+            url: `https://www.google.com/search?q=${boolEnc}+hiring+OR+careers`,
+          },
+        ];
+
+        el.portalsGrid.innerHTML = '';
+        portals.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-4 hover:border-teal-300 transition-colors';
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-semibold text-slate-900 text-sm">${escapeHtml(p.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${p.color}">${escapeHtml(p.tag)}</span>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(p.desc)}</p>
+            </div>
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+              class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-semibold text-center transition-colors inline-flex items-center justify-center gap-1.5">
+              Launch Search
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          `;
+          el.portalsGrid.appendChild(card);
+        });
+      }
+
+      // ==========================================
+      // 7. STEP 3: APPLICATION TRACKER & CSV
+      // ==========================================
+      function getStatusBadgeClasses(status) {
+        switch (status) {
+          case 'Applied':
+            return 'bg-blue-50 text-blue-700 border-blue-200';
+          case 'Interviewing':
+            return 'bg-amber-50 text-amber-800 border-amber-200';
+          case 'Offer':
+            return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          case 'Rejected':
+            return 'bg-rose-50 text-rose-700 border-rose-200';
+          default:
+            return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+      }
+
+      function updateStats() {
+        el.navTrackerCount.textContent = jobs.length;
+        el.statTotal.textContent = jobs.length;
+        el.statSaved.textContent = jobs.filter((j) => j.status === 'Saved').length;
+        el.statApplied.textContent = jobs.filter((j) => j.status === 'Applied').length;
+        el.statInterviewing.textContent = jobs.filter((j) => j.status === 'Interviewing').length;
+        el.statOffer.textContent = jobs.filter((j) => j.status === 'Offer').length;
+      }
+
+      function renderTracker() {
+        updateStats();
+
+        const query = el.trackerSearch.value.trim().toLowerCase();
+        const statusFilter = el.trackerStatusFilter.value;
+
+        const filtered = jobs.filter((job) => {
+          const matchesStatus = statusFilter === 'all' || job.status === statusFilter;
+          const haystack = `${job.title} ${job.company} ${job.location} ${job.source} ${job.notes}`.toLowerCase();
+          const matchesQuery = !query || haystack.includes(query);
+          return matchesStatus && matchesQuery;
+        });
+
+        el.trackerList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          el.trackerEmptyState.classList.remove('hidden');
+          return;
+        }
+        el.trackerEmptyState.classList.add('hidden');
+
+        filtered.forEach((job) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors';
+
+          const safeUrl = job.url && /^https?:\/\//i.test(job.url) ? job.url : '';
+
+          card.innerHTML = `
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(job.title)}</h3>
+                <span class="text-xs font-medium text-slate-500">@ ${escapeHtml(job.company)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                ${job.location ? `<span>&#128205; ${escapeHtml(job.location)}</span>` : ''}
+                ${job.source ? `<span>&#128279; ${escapeHtml(job.source)}</span>` : ''}
+                ${job.dateApplied ? `<span>Saved/Applied: ${escapeHtml(job.dateApplied)}</span>` : ''}
+                ${job.followup ? `<span class="text-amber-700 font-medium">Follow-up: ${escapeHtml(job.followup)}</span>` : ''}
+              </div>
+              ${job.notes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100 mt-1.5">${escapeHtml(job.notes)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <select data-inline-status="${job.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500 ${getStatusBadgeClasses(job.status)}">
+                ${['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected']
+                  .map((s) => `<option value="${s}" ${job.status === s ? 'selected' : ''}>${s}</option>`)
+                  .join('')}
+              </select>
+
+              ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition-colors">Open</a>` : ''}
+              <button type="button" data-edit-job="${job.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Edit</button>
+              <button type="button" data-delete-job="${job.id}" class="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          `;
+          el.trackerList.appendChild(card);
+        });
+
+        // Wire inline status updates
+        el.trackerList.querySelectorAll('[data-inline-status]').forEach((select) => {
+          select.addEventListener('change', () => {
+            const id = select.getAttribute('data-inline-status');
+            const target = jobs.find((j) => j.id === id);
+            if (target) {
+              target.status = select.value;
+              saveJobs();
+              renderTracker();
+              showToast(`Updated status to "${select.value}"`, 'success');
+            }
+          });
+        });
+
+        // Wire edit buttons
+        el.trackerList.querySelectorAll('[data-edit-job]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-edit-job');
+            const target = jobs.find((j) => j.id === id);
+            if (target) openJobModal(target);
+          });
+        });
+
+        // Wire delete buttons
+        el.trackerList.querySelectorAll('[data-delete-job]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-job');
+            const target = jobs.find((j) => j.id === id);
+            if (!target) return;
+            openConfirm(
+              'Delete Opportunity',
+              `Remove "${target.title}" at ${target.company} from your tracker?`,
+              () => {
+                jobs = jobs.filter((j) => j.id !== id);
+                saveJobs();
+                renderTracker();
+                showToast('Opportunity removed.', 'info');
+              }
+            );
+          });
+        });
+      }
+
+      function openJobModal(existingJob = null, prefillRole = '') {
+        if (existingJob) {
+          el.jobModalTitle.textContent = 'Edit Opportunity';
+          el.jobId.value = existingJob.id;
+          el.jobTitle.value = existingJob.title || '';
+          el.jobCompany.value = existingJob.company || '';
+          el.jobLocation.value = existingJob.location || '';
+          el.jobStatus.value = existingJob.status || 'Saved';
+          el.jobSource.value = existingJob.source || '';
+          el.jobUrl.value = existingJob.url || '';
+          el.jobDateApplied.value = existingJob.dateApplied || '';
+          el.jobFollowup.value = existingJob.followup || '';
+          el.jobNotes.value = existingJob.notes || '';
+        } else {
+          el.jobModalTitle.textContent = 'Add Opportunity';
+          el.jobForm.reset();
+          el.jobId.value = '';
+          el.jobTitle.value = prefillRole || '';
+          el.jobLocation.value = profile.location || '';
+          el.jobDateApplied.value = todayISO();
+        }
+        el.jobModal.classList.remove('hidden');
+        el.jobTitle.focus();
+      }
+
+      function closeJobModal() {
+        el.jobModal.classList.add('hidden');
+      }
+
+      function exportCSV() {
+        if (jobs.length === 0) {
+          showToast('No opportunities to export yet.', 'warning');
+          return;
+        }
+        const headers = ['Job Title', 'Company', 'Location', 'Status', 'Source', 'URL', 'Date Applied', 'Follow-up Date', 'Notes'];
+        const csvEscape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        const rows = jobs.map((j) =>
+          [j.title, j.company, j.location, j.status, j.source, j.url, j.dateApplied, j.followup, j.notes]
+            .map(csvEscape)
+            .join(',')
+        );
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        downloadFile(csvContent, `career-scout-tracker-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+        showToast('Exported tracker to CSV!', 'success');
+      }
+
+      function exportJSON() {
+        const backup = {
+          exportedAt: new Date().toISOString(),
+          profile,
+          jobs,
+        };
+        downloadFile(JSON.stringify(backup, null, 2), `career-scout-backup-${todayISO()}.json`, 'application/json');
+        showToast('Downloaded JSON backup!', 'success');
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ==========================================
+      // 8. EVENT LISTENERS & INITIALIZATION
+      // ==========================================
+      el.navTabs.forEach((tab) => {
+        tab.addEventListener('click', () => switchView(tab.getAttribute('data-view')));
+      });
+
+      // Step 1 events
+      el.cvDropzone.addEventListener('click', () => el.cvFileInput.click());
+      el.cvFileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleCvFileUpload(e.target.files[0]);
+        e.target.value = '';
+      });
+      el.cvDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.cvDropzone.classList.add('drop-active');
+      });
+      el.cvDropzone.addEventListener('dragleave', () => el.cvDropzone.classList.remove('drop-active'));
+      el.cvDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.cvDropzone.classList.remove('drop-active');
+        if (e.dataTransfer.files[0]) handleCvFileUpload(e.dataTransfer.files[0]);
+      });
+
+      el.loadSampleCvBtn.addEventListener('click', () => {
+        el.cvTextarea.value = SAMPLE_CV;
+        extractFromCvText();
+      });
+
+      el.clearCvBtn.addEventListener('click', () => {
+        el.cvTextarea.value = '';
+        profile.cvText = '';
+        saveProfile();
+      });
+
+      el.extractKeywordsBtn.addEventListener('click', extractFromCvText);
+
+      el.prefLocation.addEventListener('input', () => {
+        profile.location = el.prefLocation.value.trim();
+        saveProfile();
+      });
+
+      el.prefWorkmode.addEventListener('change', () => {
+        profile.workMode = el.prefWorkmode.value;
+        saveProfile();
+      });
+
+      const addRole = () => {
+        const val = el.addRoleInput.value.trim();
+        if (!val) return;
+        if (!profile.roles.includes(val)) {
+          profile.roles.push(val);
+          saveProfile();
+          renderProfileUI();
+        }
+        el.addRoleInput.value = '';
+      };
+      el.addRoleBtn.addEventListener('click', addRole);
+      el.addRoleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addRole();
+        }
+      });
+
+      const addSkill = () => {
+        const val = el.addSkillInput.value.trim();
+        if (!val) return;
+        if (!profile.skills.includes(val)) {
+          profile.skills.push(val);
+          saveProfile();
+          renderProfileUI();
+        }
+        el.addSkillInput.value = '';
+      };
+      el.addSkillBtn.addEventListener('click', addSkill);
+      el.addSkillInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSkill();
+        }
+      });
+
+      el.gotoSearchBtn.addEventListener('click', () => switchView('search'));
+
+      // Step 2 events
+      [el.searchRoleInput, el.searchExtraKeywords, el.searchLocationInput].forEach((input) => {
+        input.addEventListener('input', renderSearchPortals);
+      });
+      el.copyBooleanBtn.addEventListener('click', () => copyText(el.booleanQueryPreview.textContent));
+      el.quickLogFromSearchBtn.addEventListener('click', () => openJobModal(null, el.searchRoleInput.value.trim()));
+
+      // Step 3 events
+      el.trackerSearch.addEventListener('input', renderTracker);
+      el.trackerStatusFilter.addEventListener('change', renderTracker);
+      el.addJobBtn.addEventListener('click', () => openJobModal());
+      el.emptyAddJobBtn.addEventListener('click', () => openJobModal());
+      el.headerExportCsvBtn.addEventListener('click', exportCSV);
+      el.trackerExportCsvBtn.addEventListener('click', exportCSV);
+      el.exportJsonBtn.addEventListener('click', exportJSON);
+
+      el.importJsonInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (Array.isArray(parsed.jobs)) jobs = parsed.jobs;
+          if (parsed.profile && typeof parsed.profile === 'object') profile = { ...DEFAULT_PROFILE, ...parsed.profile };
+          saveJobs();
+          saveProfile();
+          renderProfileUI();
+          renderTracker();
+          showToast('Backup restored successfully!', 'success');
+        } catch {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+        e.target.value = '';
+      });
+
+      el.clearAllJobsBtn.addEventListener('click', () => {
+        if (jobs.length === 0) return;
+        openConfirm(
+          'Clear All Tracked Jobs',
+          'This will permanently delete all opportunities in your local tracker. Export a CSV or JSON backup first if you want to keep a copy.',
+          () => {
+            jobs = [];
+            saveJobs();
+            renderTracker();
+            showToast('Tracker cleared.', 'info');
+          }
+        );
+      });
+
+      // Job Modal events
+      el.closeJobModalBtn.addEventListener('click', closeJobModal);
+      el.cancelJobModalBtn.addEventListener('click', closeJobModal);
+      el.jobModal.addEventListener('click', (e) => {
+        if (e.target === el.jobModal) closeJobModal();
+      });
+
+      el.jobForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = el.jobId.value;
+        const record = {
+          id: id || 'job_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          title: el.jobTitle.value.trim(),
+          company: el.jobCompany.value.trim(),
+          location: el.jobLocation.value.trim(),
+          status: el.jobStatus.value,
+          source: el.jobSource.value.trim(),
+          url: el.jobUrl.value.trim(),
+          dateApplied: el.jobDateApplied.value,
+          followup: el.jobFollowup.value,
+          notes: el.jobNotes.value.trim(),
+        };
+
+        if (id) {
+          const idx = jobs.findIndex((j) => j.id === id);
+          if (idx >= 0) jobs[idx] = record;
+          showToast('Opportunity updated!', 'success');
+        } else {
+          jobs.unshift(record);
+          showToast('Opportunity added to tracker!', 'success');
+        }
+
+        saveJobs();
+        closeJobModal();
+        renderTracker();
+        switchView('tracker');
+      });
+
+      // Confirm Modal events
+      el.confirmCancelBtn.addEventListener('click', closeConfirm);
+      el.confirmModal.addEventListener('click', (e) => {
+        if (e.target === el.confirmModal) closeConfirm();
+      });
+      el.confirmOkBtn.addEventListener('click', () => {
+        if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+        closeConfirm();
+      });
+
+      // Initial render
+      renderProfileUI();
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
