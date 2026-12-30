@@ -1,0 +1,204 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Scout &amp; Opportunity Hub — Safe Mobility in Egypt</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Optional PDF.js for client-side PDF CV text extraction (100% in-browser, zero server upload) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .drop-active {
+      border-color: #0f766e;
+      background-color: #f0fdfa;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Compass / Scout SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 6.5l-2.1 5.6-5.6 2.1 2.1-5.6 5.6-2.1z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Career Scout &amp; Opportunity Hub</h1>
+          <p class="text-xs text-slate-500">No-AI, private job search workspace &bull; Safe Mobility in Egypt</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          100% Local &bull; Private
+        </span>
+        <button id="header-export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Step Workflow Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+      <nav class="flex gap-1 sm:gap-2 overflow-x-auto py-2" aria-label="Workflow steps">
+        <button type="button" data-view="profile" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap bg-teal-50 text-teal-800">
+          <span class="w-5 h-5 rounded-full bg-teal-700 text-white text-[11px] flex items-center justify-center">1</span>
+          CV &amp; Keywords
+        </button>
+        <button type="button" data-view="search" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center">2</span>
+          Launch Job Searches
+        </button>
+        <button type="button" data-view="tracker" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center">3</span>
+          Application Tracker
+          <span id="nav-tracker-count" class="ml-0.5 px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================== -->
+    <!-- VIEW 1: CV UPLOAD / PASTE & KEYWORD EXTRACTOR         -->
+    <!-- ===================================================== -->
+    <section id="view-profile" class="view-section space-y-6">
+      <!-- Intro Banner -->
+      <div class="bg-gradient-to-r from-teal-700 to-slate-800 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-lg sm:text-xl font-bold">Step 1: Build Your Search Profile</h2>
+          <p class="text-xs sm:text-sm text-teal-100 max-w-2xl">
+            Upload your CV (PDF or TXT) or paste your summary below. Our built-in rule engine extracts your target roles and skills locally—no AI, no cloud uploads.
+          </p>
+        </div>
+        <button id="load-sample-cv-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-sm transition-colors shrink-0 self-start sm:self-center">
+          Try Sample CV
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Upload & Paste CV -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Upload CV or Paste Text</h3>
+            <button id="clear-cv-btn" type="button" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Clear Text</button>
+          </div>
+
+          <!-- File Dropzone -->
+          <div id="cv-dropzone" class="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center cursor-pointer hover:border-teal-500 hover:bg-teal-50/30 transition-colors">
+            <input id="cv-file-input" type="file" accept=".txt,.md,.pdf,.csv" class="hidden" />
+            <p class="text-xs sm:text-sm font-medium text-slate-700">
+              Tap or drag &amp; drop your CV (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-teal-700">.pdf</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded text-teal-700">.txt</code>)
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Processed strictly in your browser memory.</p>
+          </div>
+
+          <!-- Paste Textarea -->
+          <div>
+            <label for="cv-textarea" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Or Paste CV / Bio / LinkedIn About</label>
+            <textarea id="cv-textarea" rows="8" placeholder="Paste your CV text, job titles, skills, tools, and certifications here..."
+              class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <button id="extract-keywords-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            Extract Roles &amp; Skills (No-AI)
+          </button>
+        </div>
+
+        <!-- Right: Editable Extracted Profile -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Your Active Search Profile</h3>
+            <span class="text-[11px] text-emerald-600 font-medium">Auto-saved locally</span>
+          </div>
+
+          <!-- Location & Work Mode -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pref-location" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Target Location</label>
+              <input id="pref-location" type="text" placeholder="e.g. Cairo, Egypt or MENA"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="pref-workmode" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Work Mode</label>
+              <select id="pref-workmode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="">Any Mode</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Target Roles -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Target Job Titles / Roles</label>
+            <div id="roles-chips" class="flex flex-wrap gap-2 min-h-[34px]"></div>
+            <div class="flex gap-2">
+              <input id="add-role-input" type="text" placeholder="Add a target role (e.g. Transport Planner)..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button id="add-role-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Add</button>
+            </div>
+          </div>
+
+          <!-- Core Skills / Keywords -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Core Skills &amp; Keywords</label>
+            <div id="skills-chips" class="flex flex-wrap gap-2 min-h-[34px]"></div>
+            <div class="flex gap-2">
+              <input id="add-skill-input" type="text" placeholder="Add a skill (e.g. QGIS, Road Safety, Python)..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button id="add-skill-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate
+```
